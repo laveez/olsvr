@@ -506,7 +506,7 @@ fn prompt_display(theme: &ColorfulTheme, config: &mut Config) {
     config.time_format = formats[fmt_idx].into();
 
     config.date_format = Input::with_theme(theme)
-        .with_prompt("Date format (chrono)")
+        .with_prompt("Date format (strftime)")
         .default(config.date_format.clone())
         .interact_text()
         .unwrap();

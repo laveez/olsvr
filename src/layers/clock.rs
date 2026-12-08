@@ -1,12 +1,13 @@
-use std::fmt::Write;
 use std::sync::{Arc, RwLock};
 
 use glyphon::{
     Attrs, Buffer, Color, Family, FontSystem, Metrics, Shaping, TextArea, TextBounds, Wrap,
     cosmic_text::Align,
 };
+use jiff::{ToSpan, ZonedDateTime};
 
 use crate::animation::Animation;
+use crate::config;
 use crate::data::DataCache;
 use crate::layer::{GpuContext, Layer};
 
@@ -69,12 +70,10 @@ fn parse_family(name: &str) -> Family<'_> {
     }
 }
 
-fn format_date(date_format: &str, at: &chrono::DateTime<chrono::Local>) -> String {
-    let mut date = String::new();
-    if write!(date, "{}", at.format(date_format)).is_err() {
-        date = at.format(DEFAULT_DATE_FORMAT).to_string();
-    }
-    date
+fn format_date(date_format: &str, at: &ZonedDateTime) -> String {
+    config::format_date(date_format, at)
+        .or_else(|| config::format_date(DEFAULT_DATE_FORMAT, at))
+        .unwrap_or_default()
 }
 
 fn widest_line_w(
@@ -167,9 +166,9 @@ impl Layer for ClockLayer {
         };
         let times =
             ('0'..='9').flat_map(|d| meridiems.iter().map(move |m| format!("{d}{d}:{d}{d}{m}")));
-        let today = chrono::Local::now();
-        let year_of_dates = (0..366)
-            .map(|day| format_date(&self.date_format, &(today + chrono::Duration::days(day))));
+        let today = ZonedDateTime::now();
+        let year_of_dates =
+            (0..366).map(|day| format_date(&self.date_format, &(&today + day.days())));
         let time_w = widest_line_w(font_system, family, fs, times);
         let date_w = widest_line_w(font_system, family, date_fs, year_of_dates);
         self.block_w = time_w.max(date_w);
@@ -252,12 +251,12 @@ impl Layer for ClockLayer {
     }
 
     fn prepare_text(&mut self, font_system: &mut FontSystem) {
-        let now = chrono::Local::now();
+        let now = ZonedDateTime::now();
         let time_fmt = match self.time_format.as_str() {
             "12h" => "%I:%M %p",
             _ => "%H:%M",
         };
-        let time_str = now.format(time_fmt).to_string();
+        let time_str = now.strftime(time_fmt).to_string();
         let date_str = format_date(&self.date_format, &now);
 
         if let Some(ref mut buf) = self.time_buffer {

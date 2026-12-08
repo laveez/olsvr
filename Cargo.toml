@@ -16,7 +16,7 @@ wgpu = "30.0.1"
 glyphon = "0.12"
 libc = "0.2"
 clap = { version = "4", features = ["derive"] }
-chrono = "0.4"
+jiff = "1"
 rand = "0.10"
 raw-window-handle = "0.6"
 pollster = "1"

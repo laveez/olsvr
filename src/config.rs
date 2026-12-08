@@ -1,7 +1,8 @@
 use std::ops::RangeInclusive;
 use std::path::PathBuf;
 
-use chrono::format::StrftimeItems;
+use jiff::ZonedDateTime;
+use jiff::fmt::strtime::{self, BrokenDownTime, PosixCustom};
 use serde::{Deserialize, Serialize};
 
 use crate::layer::Layer;
@@ -317,14 +318,23 @@ const FONT_SIZE_RULE: &str = "a whole number from 1 to 2000";
 const EDGE_PADDINGS: RangeInclusive<i64> = 0..=10000;
 const EDGE_PADDING_RULE: &str = "a whole number from 0 to 10000";
 const TIME_FORMAT_RULE: &str = r#""24h" or "12h""#;
-const DATE_FORMAT_RULE: &str = "a valid chrono date format";
+const DATE_FORMAT_RULE: &str = "a valid date format";
 
 fn is_time_format(format: &str) -> bool {
     matches!(format, "24h" | "12h")
 }
 
+/// `at` in a `date_format`, or `None` for a format jiff does not accept. `%c`, `%x`, `%X` and `%r`
+/// take the POSIX locale's forms, which configs written for chrono expect.
+pub fn format_date(format: &str, at: &ZonedDateTime) -> Option<String> {
+    let posix = strtime::Config::new().custom(PosixCustom::new());
+    BrokenDownTime::from(at)
+        .to_string_with_config(&posix, format)
+        .ok()
+}
+
 fn is_date_format(format: &str) -> bool {
-    StrftimeItems::new(format).parse().is_ok()
+    format_date(format, &ZonedDateTime::now()).is_some()
 }
 
 /// The rule `value` breaks, for the `[[layers]]` keys whose values the layers convert.

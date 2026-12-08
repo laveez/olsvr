@@ -193,7 +193,7 @@ The clock settings work as top-level keys, or in a `[[layers]]` table with `type
 | `font_size` | Font size in pixels (1 to 2000) | `200` |
 | `font_family` | `sans-serif`, `serif`, `monospace`, `cursive`, `fantasy`, or the name of an installed font | `sans-serif` |
 | `time_format` | `24h` or `12h` | `24h` |
-| `date_format` | [chrono format string](https://docs.rs/chrono/latest/chrono/format/strftime/) | `%a %d %b` |
+| `date_format` | [strftime format string](https://docs.rs/jiff/latest/jiff/fmt/strtime/index.html#conversion-specifications) | `%a %d %b` |
 | `color` | Text color `[r, g, b]`, 0 to 255 each; the wizard's brightness scales it | `[255, 255, 255]` |
 | `hold` | Time the clock stays fully visible between fades, in whole seconds | `10` |
 | `fade_duration` | Fade-in and fade-out time, in whole milliseconds | `1500` |

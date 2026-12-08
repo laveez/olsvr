@@ -117,6 +117,9 @@ impl Layer for ClockLayer {
         config: &toml::value::Table,
         data_cache: Arc<RwLock<DataCache>>,
     ) {
+        // jiff keeps the system's time zone for five minutes; a zone that changed while the saver
+        // was away should show from the first frame.
+        jiff::tz::reset_system_time_zone_cache();
         self.data_cache = Some(data_cache);
         if let Some(v) = config.get("font_size").and_then(|v| v.as_integer()) {
             self.font_size = v as f32;

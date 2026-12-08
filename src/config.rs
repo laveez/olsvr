@@ -329,8 +329,27 @@ fn is_time_format(format: &str) -> bool {
 pub fn format_date(format: &str, at: &ZonedDateTime) -> Option<String> {
     let posix = strtime::Config::new().custom(PosixCustom::new());
     BrokenDownTime::from(at)
-        .to_string_with_config(&posix, format)
+        .to_string_with_config(&posix, with_chrono_codes(format))
         .ok()
+}
+
+/// chrono's `%v` and `%+`, which jiff lacks, spelled out in codes it has.
+fn with_chrono_codes(format: &str) -> String {
+    let mut spelled_out = String::with_capacity(format.len());
+    let mut chars = format.chars();
+    while let Some(c) = chars.next() {
+        if c != '%' {
+            spelled_out.push(c);
+            continue;
+        }
+        match chars.next() {
+            Some('v') => spelled_out.push_str("%e-%b-%Y"),
+            Some('+') => spelled_out.push_str("%Y-%m-%dT%H:%M:%S%.f%:z"),
+            Some(code) => spelled_out.extend(['%', code]),
+            None => spelled_out.push('%'),
+        }
+    }
+    spelled_out
 }
 
 fn is_date_format(format: &str) -> bool {
